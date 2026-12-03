@@ -6,7 +6,6 @@
 <title>Adonia Tea House — Reservations</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
 :root{
   --cream:#f8f3eb;--cream-dark:#ede5d5;--cream-mid:#f2ead8;
@@ -506,7 +505,7 @@ footer{text-align:center;padding:22px 24px;font-size:13px;color:var(--text-muted
         </div>
         <div id="decide-later-diet-notice" class="info-box rose" style="display:none;margin-top:10px;font-size:13px;">
           <strong id="dl-notice-title">DIETARY RESTRICTIONS</strong>
-          <span id="dl-notice-body">Vegan, Dairy-Free, Gluten-Free and Nut Allergy requests need at least 24 hours' notice. Vegetarian options are available on the day.</span>
+          <span id="dl-notice-body">Vegan, Dairy-Free and Gluten-Free requests need at least 24 hours' notice. Vegetarian and Nut Allergy options are available on the day.</span>
         </div>
       </div>
 
@@ -810,17 +809,17 @@ const TX={
   dl_text:       {en:'I\'ll decide my order on the day',zh:'到店時再決定'},
   dl_sub_text:   {en:'You\'re welcome to order from our full menu on arrival',zh:'到店後可從完整菜單點餐，無需提前決定'},
   dl_notice_title:{en:'DIETARY RESTRICTIONS',zh:'飲食限制提醒'},
-  dl_notice_body: {en:'Vegan, Dairy-Free, Gluten-Free and Nut Allergy requests need at least 24 hours\' notice. Vegetarian options are available on the day.',zh:'純素、無乳製品、無麩質及堅果過敏需提前至少24小時通知。蛋奶素當日可提供。'},
+  dl_notice_body: {en:'Vegan, Dairy-Free and Gluten-Free requests need at least 24 hours\' notice. Vegetarian and Nut Allergy options are available on the day.',zh:'純素、無乳製品及無麩質需提前至少24小時通知。蛋奶素及堅果過敏當日可提供。'},
   sofa_crowded_note:{en:'With 4 guests it may also be very crowded.',zh:'4 位同坐可能會非常擁擠。'},
   fold_title:{en:'Large Table',zh:'大桌提醒'},
   fold_msg:{en:'Only our large table is available at this time. It usually seats 4 or more guests, so your party of {n} may find it very spacious. Would you like to proceed?',zh:'此時段僅剩大桌可安排。大桌通常接待 4 位或以上賓客，您的 {n} 位用餐空間會比較寬敞，是否接受？'},
   short_notice_title:{en:'24 HOURS\' NOTICE NEEDED',zh:'需提前 24 小時通知'},
-  short_notice_body:{en:'Your booking is less than 24 hours away, so our kitchen cannot prepare Vegan, Dairy-Free, Gluten-Free or Nut Allergy meals. You can choose the standard set or Vegetarian. If you have an allergy, please call us on 604-261-0049 before booking: we cannot guarantee allergy accommodations at short notice.',zh:'您的訂位距離現在不足 24 小時，廚房無法準備純素、無乳製品、無麩質或堅果過敏餐點，僅可選擇原本套餐或蛋奶素。如有過敏，請先致電 604-261-0049：臨時訂位我們無法保證過敏處理。'},
+  short_notice_body:{en:'Your booking is less than 24 hours away, so our kitchen cannot prepare Vegan, Dairy-Free or Gluten-Free meals. You can choose the standard set, Vegetarian or Nut Allergy. For any other allergy, please call us on 604-261-0049 before booking.',zh:'您的訂位距離現在不足 24 小時，廚房無法準備純素、無乳製品或無麩質餐點，可選擇原本套餐、蛋奶素或堅果過敏。如有其他過敏，請先致電 604-261-0049。'},
   short_notice_removed:{en:'Your earlier dietary choice was removed because it needs 24 hours\' notice.',zh:'您先前選擇的飲食需求需提前 24 小時，已自動取消。'},
   sets_err:      {en:'Please select at least one set, or choose "decide on the day"',zh:'請至少選擇一份套餐，或選擇「到店時再決定」'},
   set_rows_intro:{en:'Select any dietary requirements for each set below. You\'re welcome to confirm details with us on the day.',zh:'請為每份套餐選擇飲食需求（如有）。細節可於到店時再確認。'},
   adv_title:     {en:'ADVANCE NOTICE REQUIRED',zh:'需提前通知'},
-  adv_body:      {en:'Vegan, Gluten-Free, and Nut Allergy requests must be made at least 1 day before your visit. Vegetarian options are available on the day.',zh:'純素、無麩質及堅果過敏需提前至少1天通知。蛋奶素當日可提供。'},
+  adv_body:      {en:'Vegan, Dairy-Free and Gluten-Free requests must be made at least 1 day before your visit. Vegetarian and Nut Allergy options are available on the day.',zh:'純素、無乳製品及無麩質需提前至少1天通知。蛋奶素及堅果過敏當日可提供。'},
   dep_title:     {en:'DEPOSIT REQUIRED — LARGE PARTY',zh:'大型訂位需支付訂金'},
   dep_body:      {en:'Parties of 11 or more require a 50% deposit at time of booking.',zh:'11位或以上須預付50%訂金。'},
   lbl_contact:   {en:'CONTACT',zh:'聯絡資訊'},
@@ -949,7 +948,7 @@ let decideLater=false;
 
 /* ═══════════ INIT ═══════════ */
 const _today = new Date(); _today.setHours(0,0,0,0);
-const _maxDate = new Date(_today); _maxDate.setMonth(_maxDate.getMonth()+1);
+const _maxDate = new Date(_today); _maxDate.setMonth(_maxDate.getMonth()+2);
 const _todayStr = _today.getFullYear()+'-'+String(_today.getMonth()+1).padStart(2,'0')+'-'+String(_today.getDate()).padStart(2,'0');
 const _maxStr   = _maxDate.getFullYear()+'-'+String(_maxDate.getMonth()+1).padStart(2,'0')+'-'+String(_maxDate.getDate()).padStart(2,'0');
 document.getElementById('date').min = _todayStr;
@@ -963,10 +962,10 @@ async function onDateChange(){
   selectedTime=null;
   applyShortNotice();
 
-  // Validate: must not be in the past or more than 1 month ahead
+  // Validate: must not be in the past or more than 2 months ahead
   if(d){
     const today = new Date(); today.setHours(0,0,0,0);
-    const maxDate = new Date(today); maxDate.setMonth(maxDate.getMonth()+1);
+    const maxDate = new Date(today); maxDate.setMonth(maxDate.getMonth()+2);
     const selected = new Date(d + 'T00:00:00');
     if(selected < today){
       document.getElementById('date').classList.add('invalid');
@@ -979,7 +978,7 @@ async function onDateChange(){
       return;
     } else if(selected > maxDate){
       document.getElementById('date').classList.add('invalid');
-      document.getElementById('date-err').textContent = lang==='zh' ? '訂位最多只能提前一個月' : 'Reservations can only be made up to 1 month in advance.';
+      document.getElementById('date-err').textContent = lang==='zh' ? '訂位最多只能提前兩個月' : 'Reservations can only be made up to 2 months in advance.';
       document.getElementById('date-err').style.display='block';
       document.getElementById('time-grid').style.display='none';
       document.getElementById('time-ph').style.display='';
@@ -1197,8 +1196,8 @@ function buildSetRow(idx, order){
   return div;
 }
 
-/* ═══════ 24-hour rule: Vegan / Dairy-Free / Gluten-Free / Nut Allergy need 24h notice ═══════ */
-const LOCKED_DIETS=['vegan','df','gf','nut'];
+/* ═══════ 24-hour rule: Vegan / Dairy-Free / Gluten-Free need 24h notice (Nut Allergy is available on the day) ═══════ */
+const LOCKED_DIETS=['vegan','df','gf'];
 function vancouverWallMs(){
   const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
   const g=k=>parseInt(p.find(x=>x.type===k).value,10);
@@ -1404,7 +1403,7 @@ function goStep2(){
     document.getElementById('date-err').style.display='block'; ok=false;
   } else {
     const today = new Date(); today.setHours(0,0,0,0);
-    const maxDate = new Date(today); maxDate.setMonth(maxDate.getMonth()+1);
+    const maxDate = new Date(today); maxDate.setMonth(maxDate.getMonth()+2);
     const selected = new Date(d + 'T00:00:00');
     if(selected < today){
       document.getElementById('date').classList.add('invalid');
@@ -1412,7 +1411,7 @@ function goStep2(){
       document.getElementById('date-err').style.display='block'; ok=false;
     } else if(selected > maxDate){
       document.getElementById('date').classList.add('invalid');
-      document.getElementById('date-err').textContent = lang==='zh' ? '訂位最多只能提前一個月' : 'Reservations can only be made up to 1 month in advance.';
+      document.getElementById('date-err').textContent = lang==='zh' ? '訂位最多只能提前兩個月' : 'Reservations can only be made up to 2 months in advance.';
       document.getElementById('date-err').style.display='block'; ok=false;
     } else {
       document.getElementById('date').classList.remove('invalid');
@@ -1583,11 +1582,6 @@ function buildAndGoStep3(){
 // const SCRIPT_URL = "https://script.google.com/macros/s/XXXXX/exec";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyORY5lToUAWfRL7p0r4sjJP7a50rbFELUr5KYR4DSLX_zkSPTrG0YRq3q9uW6KP3QAvw/exec";
 
-// ── EmailJS config ───────────────────────────────────────────────
-const EMAILJS_PUBLIC_KEY  = "xAqBH1yQ_jpVWonEv";
-const EMAILJS_SERVICE_ID  = "service_biusupt";
-const EMAILJS_TEMPLATE_ID = "template_dxi6frm";
-emailjs.init(EMAILJS_PUBLIC_KEY);
 
 async function submitBooking(){
   // Safety re-check: the 24-hour rule may have started to apply while the form was open
@@ -1685,35 +1679,7 @@ async function submitBooking(){
     document.getElementById('step-3').classList.add('done');
     document.getElementById('conn-2').classList.add('active');
 
-    // Send confirmation email via EmailJS
-    const emailAddr = document.getElementById('email').value.trim();
-    if(emailAddr){
-      // Format sets_detail for email (replace \n with HTML line breaks won't work in plain text)
-      // Use numbered list with line separator instead
-      const setsForEmail = payload.setsDetail
-        ? payload.setsDetail.replace(/\n/g, ' | ')
-        : (decideLater ? 'To decide on arrival' : '');
-
-      // Format service label for email
-      const serviceLabel = decideLater
-        ? 'To decide on arrival'
-        : setOrders.length === 0 ? ''
-        : setOrders.every(o=>o.type==='full') ? 'Afternoon Tea'
-        : setOrders.every(o=>o.type==='mini') ? 'Mini Afternoon Tea'
-        : 'Afternoon Tea + Mini Afternoon Tea';
-
-      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-        name:        payload.name,
-        email:       emailAddr,
-        ref:         payload.ref || '',
-        date:        payload.date,
-        time:        payload.time,
-        guests:      payload.guests,
-        service:     serviceLabel,
-        sets_detail: setsForEmail,
-      }).catch(err => console.warn('Email send failed:', err));
-    }
-
+    // The confirmation email is sent by the Google Apps Script (MailApp) when the booking is saved.
   } catch(err) {
     // 失敗：顯示錯誤，讓顧客重試
     document.getElementById('loading-screen').style.display = 'none';
