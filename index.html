@@ -394,6 +394,22 @@ footer{text-align:center;padding:22px 24px;font-size:13px;color:var(--text-muted
 
 <div class="form-container">
 
+<!-- STAFF GATE (only shown when the page is opened with ?staff) -->
+<div id="staff-gate" class="form-panel" style="display:none;margin-bottom:18px;">
+  <div class="panel-header"><div class="panel-header-icon">🔒</div><div><h2>Staff Booking</h2><p>For phone reservations (including parties of 10+)</p></div></div>
+  <div class="panel-body">
+    <div class="field-group">
+      <label class="field-label">Staff access code</label>
+      <input type="password" id="staff-code" autocomplete="off" onkeydown="if(event.key==='Enter')staffUnlock()">
+      <div class="error-msg" id="staff-err">Incorrect code.</div>
+    </div>
+    <button class="btn-primary" id="staff-btn" onclick="staffUnlock()" style="width:100%;">Unlock</button>
+  </div>
+</div>
+<div id="staff-banner" style="display:none;margin-bottom:14px;padding:10px 14px;border:1px solid var(--gold);background:#fffaf0;font-size:13px;text-align:center;">
+  <strong>STAFF MODE</strong> — phone booking. Parties of 10–30: afternoon tea only (full set), tables combined manually.
+</div>
+
 <!-- ══ PANEL 1 ══ -->
 <div id="panel-1" class="form-panel fade-in">
   <div class="panel-header">
@@ -415,6 +431,12 @@ footer{text-align:center;padding:22px 24px;font-size:13px;color:var(--text-muted
           <button class="guest-btn" onclick="changeGuest(-1)">−</button>
           <div class="guest-count" id="guest-display">2</div>
           <button class="guest-btn" onclick="changeGuest(1)">+</button>
+        </div>
+        <div id="staff-tables" style="display:none;margin-top:10px;" class="info-box">
+          <strong>SELECT TABLES TO COMBINE</strong>
+          <div id="staff-table-list" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;"></div>
+          <div id="staff-cap" style="font-size:13px;"></div>
+          <div class="error-msg" id="staff-tables-err">Please select tables with enough seats for the party.</div>
         </div>
         <div id="large-party-notice" style="display:none;margin-top:10px;" class="info-box rose">
           <strong id="large-party-title">LARGE PARTY</strong>
@@ -455,7 +477,7 @@ footer{text-align:center;padding:22px 24px;font-size:13px;color:var(--text-muted
 
     <!-- Weekend policy note -->
     <div id="wknd-policy-note" class="plain-note" style="display:none;margin-bottom:4px;">
-      <span class="plain-note-label" id="wpn-title">WEEKEND POLICY</span>
+      <span class="plain-note-label" id="wpn-title">WEEKEND &amp; HOLIDAY POLICY</span>
       <span id="wpn-body">Each guest aged 6 and above must order one set.</span>
     </div>
 
@@ -688,7 +710,12 @@ async function fetchBookings(dateStr){
   }
 }
 function isTuesday(d){return new Date(d+'T00:00:00').getDay()===2;}
-function isWeekend(d){const w=new Date(d+'T00:00:00').getDay();return w===0||w===6;}
+// Holidays are handled like weekends: afternoon tea only, no lunch (11:00, 13:15, 15:30; every guest orders a set).
+// The manager's list is for 2027: update it every year.
+const HOLIDAYS=['2027-01-01','2027-02-15','2027-03-26','2027-05-07','2027-05-08','2027-05-09','2027-05-10',
+  '2027-05-24','2027-07-01','2027-08-02','2027-09-06','2027-09-30','2027-10-11','2027-11-11','2027-12-27'];
+function isHoliday(d){return HOLIDAYS.indexOf(d)>=0;}
+function isWeekend(d){const w=new Date(d+'T00:00:00').getDay();return w===0||w===6||isHoliday(d);}
 function getSlots(dateStr){
   if(!dateStr||isTuesday(dateStr))return[];
   if(isWeekend(dateStr))return[
@@ -790,6 +817,7 @@ const TX={
   closed_title:  {en:'CLOSED ON TUESDAYS',zh:'週二公休'},
   closed_body:   {en:'We are closed every Tuesday. Please select another date.',zh:'本店每週二公休，請選擇其他日期。'},
   badge_wknd:    {en:'Weekend — Afternoon Tea only',zh:'週末 — 僅供應下午茶套餐'},
+  badge_hol:     {en:'Holiday — Afternoon Tea only',zh:'假日 — 僅供應下午茶套餐'},
   badge_wkday:   {en:'Weekday — Lunch & Afternoon Tea',zh:'平日 — 供應午餐及下午茶'},
   lbl_time_sec:  {en:'SELECT A TIME',zh:'選擇場次'},
   time_ph:       {en:'Please select a date first.',zh:'請先選擇日期。'},
@@ -801,7 +829,7 @@ const TX={
   ph2_title:     {en:'Order & Guest Details',zh:'套餐選擇與賓客資料'},
   ph2_sub:       {en:'Sets, dietary requirements & contact info',zh:'套餐、飲食需求及聯絡資訊'},
   lbl_svc_sec:   {en:'AFTERNOON TEA SETS',zh:'下午茶套餐'},
-  wpn_title:     {en:'WEEKEND POLICY',zh:'週末點餐規定'},
+  wpn_title:     {en:'WEEKEND & HOLIDAY POLICY',zh:'週末及假日點餐規定'},
   wpn_body:      {en:'Each guest aged 6 and above must order one set. You may pre-select for some guests and confirm the rest on arrival.',zh:'6歲以上每位賓客均需點一份套餐。您可以先為部分賓客選擇，其餘可到店再確認。'},
   wkpn_title:    {en:'WEEKDAY ORDERING',zh:'平日點餐方式'},
   wkpn_body:     {en:'Please select one set per guest, or choose "decide on the day" if you\'d prefer to order on arrival.',zh:'請為每位賓客選擇一份套餐，或選擇「到店再決定」。'},
@@ -951,7 +979,7 @@ let decideLater=false;
 
 /* ═══════════ INIT ═══════════ */
 const _today = new Date(); _today.setHours(0,0,0,0);
-const _maxDate = new Date(_today); _maxDate.setMonth(_maxDate.getMonth()+2);
+const _maxDate = new Date(_today); _maxDate.setMonth(_maxDate.getMonth()+3);
 const _todayStr = _today.getFullYear()+'-'+String(_today.getMonth()+1).padStart(2,'0')+'-'+String(_today.getDate()).padStart(2,'0');
 const _maxStr   = _maxDate.getFullYear()+'-'+String(_maxDate.getMonth()+1).padStart(2,'0')+'-'+String(_maxDate.getDate()).padStart(2,'0');
 document.getElementById('date').min = _todayStr;
@@ -965,10 +993,10 @@ async function onDateChange(){
   selectedTime=null;
   applyShortNotice();
 
-  // Validate: must not be in the past or more than 2 months ahead
+  // Validate: must not be in the past or more than 3 months ahead
   if(d){
     const today = new Date(); today.setHours(0,0,0,0);
-    const maxDate = new Date(today); maxDate.setMonth(maxDate.getMonth()+2);
+    const maxDate = new Date(today); maxDate.setMonth(maxDate.getMonth()+3);
     const selected = new Date(d + 'T00:00:00');
     if(selected < today){
       document.getElementById('date').classList.add('invalid');
@@ -981,7 +1009,7 @@ async function onDateChange(){
       return;
     } else if(selected > maxDate){
       document.getElementById('date').classList.add('invalid');
-      document.getElementById('date-err').textContent = lang==='zh' ? '訂位最多只能提前兩個月' : 'Reservations can only be made up to 2 months in advance.';
+      document.getElementById('date-err').textContent = lang==='zh' ? '訂位最多只能提前三個月' : 'Reservations can only be made up to 3 months in advance.';
       document.getElementById('date-err').style.display='block';
       document.getElementById('time-grid').style.display='none';
       document.getElementById('time-ph').style.display='';
@@ -1015,7 +1043,7 @@ async function onDateChange(){
 function refreshDayUI(d){
   const wknd=isWeekend(d);
   document.getElementById('day-badge-wrap').innerHTML=wknd
-    ?`<div class="day-badge weekend">☀️ ${t('badge_wknd')}</div>`
+    ?`<div class="day-badge weekend">☀️ ${t(isHoliday(d)?'badge_hol':'badge_wknd')}</div>`
     :`<div class="day-badge weekday">🍽 ${t('badge_wkday')}</div>`;
   renderTimeGrid(d);
 }
@@ -1044,9 +1072,10 @@ function renderTimeGrid(dateStr){
   slots.forEach(slot=>{
     const slotMin = timeToMin(slot.time);
     const isPast = isToday && slotMin <= nowMin;
-    const assignList = isPast ? [] : assignableTables(dateStr, slot.time, guestCount);
+    const bigStaff = isStaffBig();
+    const assignList = isPast ? [] : (bigStaff ? [{id:'MANUAL'}] : assignableTables(dateStr, slot.time, guestCount));
     const avail = assignList.length > 0;
-    const largeOnly = avail && guestCount < 4 && (assignList[0].id==='FOLD' || (assignList[0].id==='RM' && guestCount===1));
+    const largeOnly = avail && !bigStaff && guestCount < 4 && (assignList[0].id==='FOLD' || (assignList[0].id==='RM' && guestCount===1));
     const div=document.createElement('div');
     div.className='time-slot'+(!avail?' full':'')+(slot.warn?' warn-slot':'');
     const inp=document.createElement('input');
@@ -1055,6 +1084,7 @@ function renderTimeGrid(dateStr){
     inp.addEventListener('change',()=>{
       selectedTime=slot.time;
       document.getElementById('time-err').style.display='none';
+      staffTables=[]; renderStaffTables();
       applyShortNotice();
       // Show closing warning modal if this is a late slot
       if(slot.warn){
@@ -1079,15 +1109,82 @@ function renderTimeGrid(dateStr){
   });
 }
 
+/* ═══════════ STAFF MODE ═══════════ */
+let staffKey='';            // set only after the server accepted the code
+let staffTables=[];         // manually chosen tables for a 10+ party
+const STAFF_PARAM = /[?&]staff(=|&|$)/.test(location.search);
+function isStaffBig(){ return !!staffKey && guestCount>=10; }
+function staffInit(){
+  if(!STAFF_PARAM) return;
+  document.getElementById('staff-gate').style.display='block';
+  document.getElementById('panel-1').style.display='none';
+}
+async function staffUnlock(){
+  const code=document.getElementById('staff-code').value.trim();
+  const err=document.getElementById('staff-err'), btn=document.getElementById('staff-btn');
+  err.style.display='none'; if(!code) return;
+  btn.disabled=true; btn.textContent='Checking…';
+  try{
+    const r=await fetch(SCRIPT_URL+'?action=staffcheck&key='+encodeURIComponent(code));
+    const j=await r.json();
+    if(j && j.ok){
+      staffKey=code;
+      document.getElementById('staff-gate').style.display='none';
+      document.getElementById('staff-banner').style.display='block';
+      document.getElementById('panel-1').style.display='block';
+    } else { err.textContent='Incorrect code.'; err.style.display='block'; }
+  }catch(e){ err.textContent='Could not reach the server. Please try again.'; err.style.display='block'; }
+  btn.disabled=false; btn.textContent='Unlock';
+}
+function renderStaffTables(){
+  const box=document.getElementById('staff-tables');
+  if(!isStaffBig() || !selectedTime){ box.style.display='none'; staffTables=[]; return; }
+  const dateStr=getDateStr();
+  const {booked}=bookedAt(dateStr, selectedTime);
+  staffTables=staffTables.filter(id=>!booked.includes(id));
+  box.style.display='block';
+  const list=document.getElementById('staff-table-list'); list.innerHTML='';
+  TABLES.forEach(tb=>{
+    const busy=booked.includes(tb.id.toUpperCase());
+    const lb=document.createElement('label');
+    lb.style.cssText='display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--border);cursor:'+(busy?'not-allowed':'pointer')+';opacity:'+(busy?'.4':'1');
+    const cb=document.createElement('input'); cb.type='checkbox'; cb.disabled=busy; cb.checked=staffTables.includes(tb.id);
+    cb.onchange=()=>{ staffTables=cb.checked?staffTables.concat(tb.id):staffTables.filter(x=>x!==tb.id); updateStaffCap(); };
+    lb.appendChild(cb); lb.appendChild(document.createTextNode(tb.id+' (up to '+tb.max+')'+(busy?' — booked':'')));
+    list.appendChild(lb);
+  });
+  updateStaffCap();
+}
+function staffCapacity(){ return staffTables.reduce((n,id)=>n+(TABLES.find(x=>x.id===id)||{max:0}).max,0); }
+function updateStaffCap(){
+  const cap=staffCapacity(), el=document.getElementById('staff-cap');
+  el.textContent='Selected: '+(staffTables.join(' + ')||'none')+' — seats up to '+cap+' / party of '+guestCount;
+  el.style.color = cap>=guestCount ? 'inherit' : '#a33';
+  if(cap>=guestCount) document.getElementById('staff-tables-err').style.display='none';
+}
+/* Parties of 10+ (staff only): every guest orders the full Afternoon Tea */
+function applyStaffBigSets(){
+  const big=isStaffBig();
+  document.getElementById('scc-mini').style.display=big?'none':'';
+  document.getElementById('decide-later-wrap').style.display=big?'none':'block';
+  if(big){
+    decideLater=false; document.getElementById('decide-later').checked=false;
+    setOrders=setOrders.filter(o=>o.type==='full');
+    while(setOrders.length<guestCount) setOrders.push({type:'full',diet:[]});
+    if(setOrders.length>guestCount) setOrders.length=guestCount;
+    syncSetCounters(); rebuildSetRows(); updateOrderSummary();
+  }
+}
+
 /* ═══════════ GUEST COUNT ═══════════ */
 function changeGuest(d){
-  guestCount=Math.max(1,Math.min(15,guestCount+d));
+  guestCount=Math.max(1,Math.min(staffKey?30:15,guestCount+d));
   document.getElementById('guest-display').textContent=guestCount;
 
   // Show call-to-book notice for 10+ guests
   const notice=document.getElementById('large-party-notice');
   const continueBtn=document.getElementById('btn-continue');
-  if(guestCount>=10){
+  if(guestCount>=10 && !staffKey){
     notice.style.display='block';
     continueBtn.disabled=true;
     continueBtn.style.opacity='0.4';
@@ -1101,6 +1198,7 @@ function changeGuest(d){
 
   const dateStr=document.getElementById('date').value;
   if(dateStr&&!isTuesday(dateStr))renderTimeGrid(dateStr);
+  renderStaffTables();
 }
 
 /* ═══════════ SET ORDERS ═══════════ */
@@ -1108,6 +1206,7 @@ function getDateStr(){return document.getElementById('date').value;}
 function isCurrentWeekend(){return isWeekend(getDateStr());}
 
 function changeSet(type, delta){
+  if(isStaffBig() && type!=='full') return;
   const current=setOrders.filter(s=>s.type===type).length;
   const total=setOrders.length;
   if(delta>0){
@@ -1406,7 +1505,7 @@ function goStep2(){
     document.getElementById('date-err').style.display='block'; ok=false;
   } else {
     const today = new Date(); today.setHours(0,0,0,0);
-    const maxDate = new Date(today); maxDate.setMonth(maxDate.getMonth()+2);
+    const maxDate = new Date(today); maxDate.setMonth(maxDate.getMonth()+3);
     const selected = new Date(d + 'T00:00:00');
     if(selected < today){
       document.getElementById('date').classList.add('invalid');
@@ -1414,7 +1513,7 @@ function goStep2(){
       document.getElementById('date-err').style.display='block'; ok=false;
     } else if(selected > maxDate){
       document.getElementById('date').classList.add('invalid');
-      document.getElementById('date-err').textContent = lang==='zh' ? '訂位最多只能提前兩個月' : 'Reservations can only be made up to 2 months in advance.';
+      document.getElementById('date-err').textContent = lang==='zh' ? '訂位最多只能提前三個月' : 'Reservations can only be made up to 3 months in advance.';
       document.getElementById('date-err').style.display='block'; ok=false;
     } else {
       document.getElementById('date').classList.remove('invalid');
@@ -1424,6 +1523,9 @@ function goStep2(){
   if(!selectedTime){
     document.getElementById('time-err').style.display='block';ok=false;
   } else document.getElementById('time-err').style.display='none';
+  if(isStaffBig() && ok && staffCapacity()<guestCount){
+    document.getElementById('staff-tables-err').style.display='block'; ok=false;
+  }
   if(!ok)return;
 
   // Set up panel 2 for weekday vs weekend
@@ -1432,6 +1534,7 @@ function goStep2(){
   document.getElementById('wkday-policy-note').style.display=wknd?'none':'block';
   document.getElementById('decide-later-wrap').style.display='block';
   applyShortNotice();
+  applyStaffBigSets();
 
   setStep(2);
 }
@@ -1648,6 +1751,7 @@ async function submitBooking(){
     otherNotes: notes,
     depositAmt,
   };
+  if(staffKey){ payload.staffKey=staffKey; if(guestCount>=10) payload.tables=staffTables.slice(); }
 
   // 顯示 loading
   document.getElementById('confirm-body').style.display  = 'none';
@@ -1701,6 +1805,7 @@ async function submitBooking(){
 }
 
 function resetAll(){
+  staffTables=[]; renderStaffTables();
   guestCount=2;selectedTime=null;setOrders=[];decideLater=false;
   document.getElementById('date').value='';
   document.getElementById('guest-display').textContent='2';
@@ -1742,6 +1847,7 @@ function fmtDate(s){
   }
   return `${wd[d.getDay()]}, ${mo[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 }
+staffInit();
 </script>
 </body>
 </html>
