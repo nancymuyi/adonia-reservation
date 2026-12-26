@@ -432,6 +432,11 @@ footer{text-align:center;padding:22px 24px;font-size:13px;color:var(--text-muted
           <div class="guest-count" id="guest-display">2</div>
           <button class="guest-btn" onclick="changeGuest(1)">+</button>
         </div>
+        <div id="staff-guest-wrap" style="display:none;margin-top:8px;">
+          <input type="number" id="staff-guest-input" list="staff-guest-list" min="1" max="30" value="2" placeholder="Type or pick 1–30" onchange="staffSetGuests(this.value)" oninput="staffSetGuests(this.value)">
+          <datalist id="staff-guest-list"></datalist>
+          <div style="font-size:12px;color:var(--text-muted);font-style:italic;margin-top:4px;">Staff: type a number or pick from the list (max 30)</div>
+        </div>
         <div id="staff-tables" style="display:none;margin-top:10px;" class="info-box">
           <strong>SELECT TABLES TO COMBINE</strong>
           <div id="staff-table-list" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;"></div>
@@ -1132,6 +1137,9 @@ async function staffUnlock(){
       document.getElementById('staff-gate').style.display='none';
       document.getElementById('staff-banner').style.display='block';
       document.getElementById('panel-1').style.display='block';
+      document.getElementById('staff-guest-wrap').style.display='block';
+      const dl=document.getElementById('staff-guest-list'); dl.innerHTML='';
+      for(let i=1;i<=30;i++){const o=document.createElement('option');o.value=i;dl.appendChild(o);}
     } else { err.textContent='Incorrect code.'; err.style.display='block'; }
   }catch(e){ err.textContent='Could not reach the server. Please try again.'; err.style.display='block'; }
   btn.disabled=false; btn.textContent='Unlock';
@@ -1176,10 +1184,16 @@ function applyStaffBigSets(){
   }
 }
 
+function staffSetGuests(v){
+  const n=parseInt(v,10); if(!n||n<1) return;
+  guestCount=Math.min(30,n); changeGuest(0);
+  const i=document.getElementById('staff-guest-input'); if(n>30) i.value=30;
+}
 /* ═══════════ GUEST COUNT ═══════════ */
 function changeGuest(d){
   guestCount=Math.max(1,Math.min(staffKey?30:15,guestCount+d));
   document.getElementById('guest-display').textContent=guestCount;
+  const _sgi=document.getElementById('staff-guest-input'); if(_sgi && document.activeElement!==_sgi) _sgi.value=guestCount;
 
   // Show call-to-book notice for 10+ guests
   const notice=document.getElementById('large-party-notice');
