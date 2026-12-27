@@ -1093,7 +1093,7 @@ function renderTimeGrid(dateStr){
     const slotMin = timeToMin(slot.time);
     const isPast = isToday && slotMin <= nowMin;
     const bigStaff = isStaffBig();
-    const assignList = isPast ? [] : (bigStaff ? (isPrivateParty() && bookedAt(dateStr, slot.time, 165).booked.length>0 ? [] : [{id:'MANUAL'}]) : assignableTables(dateStr, slot.time, guestCount));
+    const assignList = isPast ? [] : (bigStaff ? (bigSlotFree(dateStr, slot.time) ? [{id:'MANUAL'}] : []) : assignableTables(dateStr, slot.time, guestCount));
     const avail = assignList.length > 0;
     const largeOnly = avail && !bigStaff && guestCount < 4 && (assignList[0].id==='FOLD' || (assignList[0].id==='RM' && guestCount===1));
     const div=document.createElement('div');
@@ -1136,6 +1136,13 @@ let staffTables=[];         // manually chosen tables for a 10+ party
 const STAFF_PARAM = /[?&]staff(=|&|$)/.test(location.search);
 function isStaffBig(){ return !!staffKey && guestCount>=10; }
 function isPrivateParty(){ return isStaffBig() && staffPrivate; }
+/* 10+ (staff): a slot is open only if the tables still free at that time can seat the party (private party: every table must be free) */
+function bigSlotFree(dateStr, time){
+  if(isPrivateParty()) return bookedAt(dateStr, time, 165).booked.length===0;
+  const {booked}=bookedAt(dateStr, time);
+  const cap=TABLES.filter(tb=>!booked.includes(tb.id.toUpperCase())).reduce((n,tb)=>n+tb.max,0);
+  return cap>=guestCount;
+}
 function staffPrivateChanged(){
   staffPrivate=document.getElementById('staff-private').checked;
   selectedTime=null; staffTables=[];
