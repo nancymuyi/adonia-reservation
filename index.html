@@ -1739,7 +1739,12 @@ function buildAndGoStep3(){
 
   // Deposit
   const depBox=document.getElementById('deposit-confirm-box');
-  if(guestCount>=11&&totalPrice){
+  if(staffKey && (guestCount>=11 || (staffPrivate && guestCount>=10))){
+    depBox.style.display='block';
+    document.getElementById('dep-c-title').textContent='STAFF REMINDER — 50% DEPOSIT';
+    document.getElementById('dep-c-body').textContent='Tell the guest a 50% deposit (plus tax) is required. Take the payment by phone before ending the call, then type "Paid" in Deposit Required (Reservations sheet). The booking stays RED until then.';
+    document.getElementById('deposit-confirm-amt').innerHTML='';
+  } else if(!staffKey && guestCount>=11&&totalPrice){
     depBox.style.display='block';
     document.getElementById('deposit-confirm-amt').innerHTML='';
   } else depBox.style.display='none';
@@ -1853,7 +1858,11 @@ async function submitBooking(){
           saved=(jj[selectedTime]||[]).some(b=>b.guests===guestCount && (guestCount<10 ? true : staffTables.includes(String(b.tableId).toUpperCase())));
         }catch(e){}
       }
-      if(!saved) throw new Error('not saved');
+      if(!saved){
+        let why='';
+        try{ const r3=await fetch(SCRIPT_URL+'?action=lasterror&key='+encodeURIComponent(staffKey)+'&_='+Date.now()); why=(await r3.json()).lastError||''; }catch(e){}
+        const er=new Error('not saved'); er.why=why; throw er;
+      }
     }
 
     // 成功
@@ -1868,7 +1877,7 @@ async function submitBooking(){
     // 失敗：顯示錯誤，讓顧客重試
     document.getElementById('loading-screen').style.display = 'none';
     document.getElementById('confirm-body').style.display   = 'block';
-    const errMsg = staffKey ? 'NOT CONFIRMED — the booking could not be verified in the sheet. Please check the sheet (and the Apps Script Executions log) before telling the guest it is booked.' : lang==='zh'
+    const errMsg = staffKey ? ('NOT BOOKED — '+((err&&err.why)?('reason: '+err.why+'. '):'the system could not confirm it. ')+'Please check the sheet before telling the guest it is booked.') : lang==='zh'
       ? '送出失敗，請重試或來電訂位：604-261-0049'
       : 'Submission failed. Please try again or call us: 604-261-0049';
     let errEl = document.getElementById('submit-error');
