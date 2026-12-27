@@ -358,10 +358,14 @@ footer{text-align:center;padding:22px 24px;font-size:13px;color:var(--text-muted
   .btn-row{flex-wrap:wrap;}
 }
 
-#staff-guest-input{width:84px!important;height:44px!important;box-sizing:border-box!important;margin:0!important;padding:0 0 0 18px!important;border:none!important;border-left:1px solid var(--border)!important;border-right:1px solid var(--border)!important;border-radius:0!important;outline:none!important;box-shadow:none!important;background:white!important;text-align:center;line-height:44px;font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--green);cursor:pointer;}
-#staff-guest-input:focus{background:#fffdf6!important;}
-#staff-guest-input::-webkit-calendar-picker-indicator{margin:0 6px 0 0;padding:0;height:44px;width:16px;cursor:pointer;}
-@media(max-width:600px){#staff-guest-input{height:48px!important;line-height:48px;}#staff-guest-input::-webkit-calendar-picker-indicator{height:48px;}}
+.guest-picker{overflow:visible!important;}
+#gd-wrap{position:relative;width:84px;height:44px;background:white;border-left:1px solid var(--border);border-right:1px solid var(--border);}
+#staff-guest-input{width:100%!important;height:100%!important;box-sizing:border-box!important;margin:0!important;padding:0 22px 0 6px!important;border:none!important;border-radius:0!important;outline:none!important;box-shadow:none!important;background:transparent!important;text-align:center;font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--green);}
+#gd-btn{position:absolute;right:0;top:0;bottom:0;width:24px;border:none;background:transparent;color:var(--green);font-size:10px;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;}
+#gd-menu{display:none;position:absolute;top:100%;left:-1px;right:-1px;max-height:240px;overflow-y:auto;background:white;border:1px solid var(--border);box-shadow:0 6px 16px rgba(0,0,0,.15);z-index:50;}
+#gd-menu div{padding:8px 0;text-align:center;font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--green);cursor:pointer;}
+#gd-menu div:hover{background:#f3ead8;}
+@media(max-width:600px){#gd-wrap{height:48px;}}
 </style>
 </head>
 <body>
@@ -434,8 +438,11 @@ footer{text-align:center;padding:22px 24px;font-size:13px;color:var(--text-muted
         <div class="guest-picker">
           <button class="guest-btn" onclick="changeGuest(-1)">−</button>
           <div class="guest-count" id="guest-display">2</div>
-          <input type="text" inputmode="numeric" id="staff-guest-input" class="guest-count" list="staff-guest-list" value="2" style="display:none;" onchange="staffSetGuests(this.value)" oninput="staffSetGuests(this.value)" onfocus="this.select()">
-          <datalist id="staff-guest-list"></datalist>
+          <div id="gd-wrap" style="display:none;">
+            <input type="text" inputmode="numeric" id="staff-guest-input" value="2" autocomplete="off" onfocus="this.select()" oninput="staffSetGuests(this.value)">
+            <button type="button" id="gd-btn" aria-label="Choose number of guests" onclick="toggleGuestMenu(event)">▾</button>
+            <div id="gd-menu"></div>
+          </div>
           <button class="guest-btn" onclick="changeGuest(1)">+</button>
         </div>
         <div id="staff-tables" style="display:none;margin-top:10px;" class="info-box">
@@ -1186,11 +1193,17 @@ function applyStaffBigSets(){
 
 function fillGuestList(){
   document.getElementById('guest-display').style.display='none';
-  document.getElementById('staff-guest-input').style.display='block';
-  const dl=document.getElementById('staff-guest-list'); dl.innerHTML='';
+  document.getElementById('gd-wrap').style.display='block';
+  const m=document.getElementById('gd-menu'); m.innerHTML='';
   const max=staffKey?30:10;
-  for(let i=1;i<=max;i++){const o=document.createElement('option');o.value=i;dl.appendChild(o);}
+  for(let i=1;i<=max;i++){const d=document.createElement('div');d.textContent=i;d.onclick=()=>{guestCount=i;changeGuest(0);m.style.display='none';};m.appendChild(d);}
 }
+function toggleGuestMenu(e){
+  e.stopPropagation();
+  const m=document.getElementById('gd-menu');
+  m.style.display=m.style.display==='block'?'none':'block';
+}
+document.addEventListener('click',e=>{const m=document.getElementById('gd-menu'); if(m && !e.target.closest('#gd-wrap')) m.style.display='none';});
 function staffSetGuests(v){
   const n=parseInt(v,10); if(!n||n<1) return;
   const cap=staffKey?30:10;
