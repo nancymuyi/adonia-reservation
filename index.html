@@ -1145,6 +1145,8 @@ function staffPrivateChanged(){
 function staffInit(){
   fillGuestList();
   if(!STAFF_PARAM) return;
+  try{ setLang('en'); }catch(e){}
+  const lb=document.querySelector('.lang-bar'); if(lb) lb.style.display='none';
   document.getElementById('staff-gate').style.display='block';
   document.getElementById('panel-1').style.display='none';
 }
@@ -1860,7 +1862,7 @@ async function submitBooking(){
       }
       if(!saved){
         let why='';
-        try{ const r3=await fetch(SCRIPT_URL+'?action=lasterror&key='+encodeURIComponent(staffKey)+'&_='+Date.now()); why=(await r3.json()).lastError||''; }catch(e){}
+        try{ const r3=await fetch(SCRIPT_URL+'?action=lasterror&key='+encodeURIComponent(staffKey)+'&_='+Date.now()); why=(await r3.json()).lastError||''; if(/[^\x00-\x7F]/.test(why)) why='unexpected error while saving (see Apps Script log)'; }catch(e){}
         const er=new Error('not saved'); er.why=why; throw er;
       }
     }
