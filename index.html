@@ -1575,6 +1575,8 @@ function goStep2(){
   document.getElementById('wknd-policy-note').style.display=wknd?'block':'none';
   document.getElementById('wkday-policy-note').style.display=wknd?'none':'block';
   document.getElementById('decide-later-wrap').style.display='block';
+  if(setOrders.length>guestCount) setOrders.length=guestCount;   // guest count was lowered after sets were chosen
+  syncSetCounters(); rebuildSetRows(); updateOrderSummary();
   applyShortNotice();
   applyStaffBigSets();
 
